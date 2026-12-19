@@ -1,0 +1,19 @@
+{
+  "projects": [
+    {"key": "payments", "name": "Payments API", "description": "Billing, checkout and webhooks", "color": "#8b6cff"},
+    {"key": "web", "name": "Web Dashboard", "description": "React admin and analytics UI", "color": "#22d3ee"},
+    {"key": "mobile", "name": "Mobile App", "description": "iOS and Android clients", "color": "#fb923c"}
+  ],
+  "memories": [
+    {"project": "payments", "type": "fix", "title": "Postgres pool exhausted under load", "problem": "ECONNRESET and timeouts during traffic spikes. Connection pool runs out.", "solution": "Set pool max to 20, add idleTimeoutMillis 10000, and always release clients in finally blocks.", "agent": "Cursor", "tags": ["database", "postgres", "pool"], "ok": 3, "bad": 0, "days_ago": 6},
+    {"project": "payments", "type": "fix", "title": "Increase DB connection timeout to 60s", "problem": "Database connection timeout in production.", "solution": "Raised connectionTimeoutMillis to 60000. Did not help: the real cause was leaked clients, so requests still hung.", "agent": "GitHub Copilot", "tags": ["database", "timeout"], "ok": 0, "bad": 3, "days_ago": 5},
+    {"project": "web", "type": "fix", "title": "CORS preflight blocked on /api/upload", "problem": "Browser blocks upload with a CORS error although the origin is allowed.", "solution": "Handle OPTIONS before auth middleware and add Access-Control-Allow-Headers for Authorization.", "agent": "Claude Code", "tags": ["cors", "api", "auth"], "ok": 2, "bad": 0, "days_ago": 20},
+    {"project": "web", "type": "fix", "title": "Webpack 4 build fix for Node 17", "problem": "Build fails with ERR_OSSL_EVP_UNSUPPORTED.", "solution": "Use NODE_OPTIONS=--openssl-legacy-provider. Outdated since the project moved to Vite.", "agent": "Windsurf", "tags": ["build", "node"], "ok": 1, "bad": 0, "days_ago": 200},
+    {"project": "payments", "type": "decision", "title": "Use Postgres, not MongoDB", "problem": "Pick the primary datastore.", "solution": "Postgres. We need relational joins for billing and the team already runs it.", "agent": "Claude Code", "tags": ["database", "architecture"], "ok": 1, "bad": 0, "days_ago": 30},
+    {"project": "mobile", "type": "decision", "title": "JWT in httpOnly cookies", "problem": "Where to store session tokens.", "solution": "httpOnly secure cookies, never localStorage, to reduce XSS exposure.", "agent": "Codex CLI", "tags": ["auth", "security", "api"], "ok": 2, "bad": 0, "days_ago": 12}
+  ],
+  "handoffs": [
+    {"project": "payments", "from": "Cursor", "to": "Claude Code", "task": "Fix flaky DB connections in staging", "days_ago": 2},
+    {"project": "web", "from": "Claude Code", "to": "GitHub Copilot", "task": "Harden the upload endpoint CORS rules", "days_ago": 9}
+  ]
+}
